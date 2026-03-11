@@ -1,45 +1,61 @@
-import dotenv from "dotenv";
 import express from "express";
-import cors from "cors";
-import HttpError from "./middleware/HttpError.js";
-import connectDb from "./config/db.js";
-import movieRouter from "./router/movieRouter.js";
 
-dotenv.config();
+import dotenv from "dotenv";
+import cors from "cors";
+
+import connectDB from "./config/db.js";
+import HttpError from "./middleware/HttpError.js";
+import movieRouter from "./router/movieRouter.js"
+
+
+
+dotenv.config({ path: "./.env" });
 
 const app = express();
+
 
 app.use(cors());
 app.use(express.json());
 
-app.use("/api/movies", movieRouter);
+
+app.use("/movies", movieRouter);
+
+
+app.get("/", (req, res) => {
+  res.status(200).json({
+    message: "Movie API running successfully",
+  });
+});
+
 
 app.use((req, res, next) => {
-  next(new HttpError("requested route not found", 404));
+  next(new HttpError("Requested route not found", 404));
 });
+
 
 app.use((error, req, res, next) => {
-  if (res.headersSent) {
-    next(error);
-  }
-
-  res
-    .status(error.statusCode || 500)
-    .json({ message: error.message || "internal server error" });
+  res.status(error.statusCode || 500).json({
+    success: false,
+    message: error.message || "Internal Server Error",
+  });
 });
 
-const port = process.env.PORT || 5000;
+const PORT = process.env.PORT || 5000;
 
-async function startServer() {
+const startServer = async () => {
   try {
-    await connectDb();
-    app.listen(port, () => {
-      console.log("server running on port", port);
+    await connectDB();
+
+    app.listen(PORT, () => {
+      console.log(`Server running on port ${PORT}`);
     });
+
   } catch (error) {
-    console.log(error.message);
+    console.error(error.message);
     process.exit(1);
   }
-}
+};
 
 startServer();
+
+export default app;

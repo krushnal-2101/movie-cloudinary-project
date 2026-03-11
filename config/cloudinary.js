@@ -10,6 +10,4 @@ cloudinary.config({
   api_secret: process.env.CLOUD_API_SECRET,
 });
 
-console.log("cloud name", process.env.CLOUD_NAME);
-
 export default cloudinary;

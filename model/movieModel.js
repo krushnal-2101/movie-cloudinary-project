@@ -10,14 +10,19 @@ const movieSchema = new mongoose.Schema(
         description: {
             type: String,
         },
+        releaseYear: {
+            type: Number,
+        },
         image: {
             type: String,
         },
-        cloudinary_id: {
+        cloudinary_Id: {
             type: String,
         }
     },
     { timestamps: true }
 );
 
-export default mongoose.model("Movie", movieSchema);
+const Movie = mongoose.model("Movie", movieSchema);
+
+export default Movie;
