@@ -4,35 +4,33 @@ import dotenv from "dotenv";
 import cors from "cors";
 
 import connectDB from "./config/db.js";
-import HttpError from "./middleware/HttpError.js";
-import movieRouter from "./router/movieRouter.js"
-
-
+import HttpError from "./middleware/httpError.js";
+import movieRoutes from "./routes/movieRoutes.js";
 
 dotenv.config({ path: "./.env" });
 
 const app = express();
 
-
+// Middlewares
 app.use(cors());
 app.use(express.json());
 
+// Routes
+app.use("/movies", movieRoutes);
 
-app.use("/movies", movieRouter);
-
-
+// Home Route
 app.get("/", (req, res) => {
   res.status(200).json({
     message: "Movie API running successfully",
   });
 });
 
-
+// 404 Handler
 app.use((req, res, next) => {
   next(new HttpError("Requested route not found", 404));
 });
 
-
+// Global Error Handler
 app.use((error, req, res, next) => {
   res.status(error.statusCode || 500).json({
     success: false,
